@@ -1,0 +1,9 @@
+venv/
+ss_env/
+__pycache__/
+*.pyc
+incidents_images/
+*.db
+.env
+models/archive/
+*.csv

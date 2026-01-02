@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+  <title>Smart Surveillance</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <h1>Smart Surveillance Dashboard</h1>
+  <div class="content">
+    <div class="left">
+      <h2>Live Camera</h2>
+      <img src="/video_feed" class="video"/>
+    </div>
+    <div class="right">
+      <h2>Incidents</h2>
+      <div id="incidents"></div>
+    </div>
+  </div>
+
+<script>
+async function load(){
+  let res = await fetch('/incidents');
+  let data = await res.json();
+  let div = document.getElementById('incidents');
+  div.innerHTML = '';
+  data.forEach(x=>{
+    div.innerHTML += `
+      <div class='inc'>
+        <img src='/${x.image}' />
+        <div>${x.type} - ${x.confidence}</div>
+        <button onclick='ack(${x.id})' ${x.ack?"disabled":""}>
+          ${x.ack?"Acknowledged":"Acknowledge"}
+        </button>
+      </div>`;
+  })
+}
+async function ack(id){
+  await fetch('/acknowledge',{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id})});
+  load();
+}
+setInterval(load,3000);
+load();
+</script>
+</body>
+</html>
